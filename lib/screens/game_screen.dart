@@ -124,7 +124,7 @@ class _GameScreenState extends State<GameScreen>
           // Score
           _HudCard(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const Text('SCORE',
                     style: TextStyle(

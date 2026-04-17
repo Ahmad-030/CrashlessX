@@ -10,7 +10,7 @@ class PrivacyScreen extends StatefulWidget {
 }
 
 class _PrivacyScreenState extends State<PrivacyScreen> {
-  late final WebViewController _controller;
+  WebViewController? _controller;
   bool _loading = true;
 
   @override
@@ -23,7 +23,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
     final htmlString =
     await rootBundle.loadString('assets/privacy/privacy_policy.html');
 
-    _controller = WebViewController()
+    final controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(const Color(0xFF060B14))
       ..setNavigationDelegate(
@@ -35,7 +35,9 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
       )
       ..loadHtmlString(htmlString);
 
-    setState(() {});
+    setState(() {
+      _controller = controller;
+    });
   }
 
   @override
@@ -45,7 +47,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Row(
@@ -85,7 +86,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
               child: Stack(
                 children: [
                   if (_controller != null)
-                    WebViewWidget(controller: _controller),
+                    WebViewWidget(controller: _controller!),
 
                   if (_loading)
                     const Center(

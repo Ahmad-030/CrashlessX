@@ -127,11 +127,11 @@ class GameState extends ChangeNotifier {
   }
 
   void _updateVehicles(double dt) {
-    // Stop position: vehicles stop just before intersection center (0.45)
-    const stopPosition = 0.45;
+    // Stop position: vehicles stop right at the stop line near signal (0.38 = close to signal)
+    const stopPosition = 0.38;
     const exitPosition = 1.0;
-    const intersectionEntry = 0.48;
-    const intersectionExit = 0.62;
+    const intersectionEntry = 0.42;
+    const intersectionExit = 0.60;
 
     for (final v in List.from(vehicles)) {
       if (v.crashed || v.passed) continue;
@@ -139,9 +139,9 @@ class GameState extends ChangeNotifier {
       final light = lights[v.direction]!;
       final isAmbulance = v.type == VehicleType.ambulance;
 
-      // Check if vehicle should stop at light
+      // Check if vehicle should stop at light (stop close to signal/stop line)
       bool shouldStop = false;
-      if (v.position < stopPosition) {
+      if (v.position < stopPosition + 0.02) {
         if (light == TrafficLightState.red && !isAmbulance) {
           shouldStop = true;
         }

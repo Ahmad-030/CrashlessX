@@ -224,21 +224,27 @@ class IntersectionPainter extends CustomPainter {
 
   Offset _vehiclePosition(Vehicle v, Size size, double cx, double cy, double halfRoad) {
     // position 0 = spawn (edge), 1 = exit (other edge)
-    // Each vehicle travels through intersection
+    // Stop line is at halfRoad+18 from center. At stopPosition=0.38, vehicle should be at that line.
+    // Map: 0 = edge of canvas, ~0.38 = stop line, 0.5 = center, 1 = other edge
     final t = v.position;
+    final stopLineDist = halfRoad + 22.0; // distance from center where stop line is drawn
     switch (v.direction) {
       case Direction.north:
-        // Top to bottom: lane offset slightly right of center
-        return Offset(cx + halfRoad * 0.4, size.height * (1 - t));
+      // Travels top→bottom, lane offset slightly right
+        final y = size.height - t * size.height;
+        return Offset(cx + halfRoad * 0.45, y);
       case Direction.south:
-        // Bottom to top: lane offset slightly left
-        return Offset(cx - halfRoad * 0.4, size.height * t);
+      // Travels bottom→top, lane offset slightly left
+        final y = t * size.height;
+        return Offset(cx - halfRoad * 0.45, y);
       case Direction.east:
-        // Right to left: lane slightly above center
-        return Offset(size.width * (1 - t), cy + halfRoad * 0.4);
+      // Right→left, lane slightly below center
+        final x = size.width - t * size.width;
+        return Offset(x, cy + halfRoad * 0.45);
       case Direction.west:
-        // Left to right: lane slightly below center
-        return Offset(size.width * t, cy - halfRoad * 0.4);
+      // Left→right, lane slightly above center
+        final x = t * size.width;
+        return Offset(x, cy - halfRoad * 0.45);
     }
   }
 

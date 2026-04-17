@@ -55,7 +55,7 @@ class _MenuScreenState extends State<MenuScreen> {
                     width: 130,
                     height: 130,
                     child: Lottie.asset(
-                      'assets/lottie/traffic_light.json',
+                      'assets/lottie/light.json',
                       fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) => Container(
                         width: 90,
@@ -89,7 +89,7 @@ class _MenuScreenState extends State<MenuScreen> {
                       colors: [Color(0xFFEEF2FF), Color(0xFF00F5A0)],
                     ).createShader(bounds),
                     child: const Text(
-                      'CRASHLESS',
+                      'CrashlessX',
                       style: TextStyle(
                         fontSize: 38,
                         fontWeight: FontWeight.w900,

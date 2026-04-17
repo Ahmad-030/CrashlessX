@@ -74,34 +74,35 @@ class _SplashScreenState extends State<SplashScreen> {
               children: [
                 // Lottie or fallback
                 SizedBox(
-                  width: 160,
-                  height: 160,
+                  width: 130,
+                  height: 130,
                   child: Lottie.asset(
-                    'assets/lottie/traffic_light.json',
+                    'assets/lottie/light.json',
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => Container(
-                      width: 110,
-                      height: 110,
+                      width: 90,
+                      height: 90,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: const Color(0xFF111827),
+                        border: Border.all(
+                          color: const Color(0xFF00F5A0),
+                          width: 2,
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF00F5A0).withOpacity(0.45),
-                            blurRadius: 35,
-                            spreadRadius: 8,
-                          )
+                            color: const Color(0xFF00F5A0).withOpacity(0.3),
+                            blurRadius: 25,
+                            spreadRadius: 4,
+                          ),
                         ],
                       ),
                       child: const Center(
-                        child: Text('🚦', style: TextStyle(fontSize: 56)),
+                        child: Text('🚦', style: TextStyle(fontSize: 46)),
                       ),
                     ),
                   ),
-                )
-                    .animate()
-                    .scale(duration: 700.ms, curve: Curves.elasticOut)
-                    .fadeIn(duration: 400.ms),
+                ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
                 const SizedBox(height: 28),
                 // Gradient title
                 ShaderMask(
@@ -109,7 +110,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     colors: [Color(0xFFEEF2FF), Color(0xFF00F5A0)],
                   ).createShader(bounds),
                   child: const Text(
-                    'CRASHLESS',
+                    'CrashlessX',
                     style: TextStyle(
                       fontSize: 46,
                       fontWeight: FontWeight.w900,

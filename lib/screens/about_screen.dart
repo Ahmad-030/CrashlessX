@@ -40,33 +40,35 @@ class AboutScreen extends StatelessWidget {
                   children: [
                     // Lottie trophy animation or fallback
                     SizedBox(
-                      width: 120,
-                      height: 120,
+                      width: 130,
+                      height: 130,
                       child: Lottie.asset(
-                        'assets/lottie/trophy.json',
+                        'assets/lottie/light.json',
                         fit: BoxFit.contain,
                         errorBuilder: (_, __, ___) => Container(
-                          width: 80,
-                          height: 80,
+                          width: 90,
+                          height: 90,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: const Color(0xFF111827),
                             border: Border.all(
-                                color: const Color(0xFF4DA6FF), width: 2),
+                              color: const Color(0xFF00F5A0),
+                              width: 2,
+                            ),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF4DA6FF).withOpacity(0.3),
-                                blurRadius: 20,
+                                color: const Color(0xFF00F5A0).withOpacity(0.3),
+                                blurRadius: 25,
+                                spreadRadius: 4,
                               ),
                             ],
                           ),
                           child: const Center(
-                              child:
-                              Text('🚦', style: TextStyle(fontSize: 40))),
+                            child: Text('🚦', style: TextStyle(fontSize: 46)),
+                          ),
                         ),
                       ),
                     ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
-
                     const SizedBox(height: 16),
 
                     ShaderMask(
@@ -74,7 +76,7 @@ class AboutScreen extends StatelessWidget {
                         colors: [Color(0xFFEEF2FF), Color(0xFF4DA6FF)],
                       ).createShader(bounds),
                       child: const Text(
-                        'CRASHLESS X',
+                        'CrashlessX',
                         style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w900,
@@ -86,23 +88,7 @@ class AboutScreen extends StatelessWidget {
 
                     const SizedBox(height: 6),
 
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF4DA6FF).withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                            color: const Color(0xFF4DA6FF).withOpacity(0.3)),
-                      ),
-                      child: const Text(
-                        'Version 1.0.0',
-                        style: TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF4DA6FF),
-                            letterSpacing: 1),
-                      ),
-                    ).animate(delay: 200.ms).fadeIn(),
+
                   ],
                 ),
               ),

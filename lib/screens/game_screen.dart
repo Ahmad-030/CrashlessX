@@ -5,6 +5,7 @@ import '../game/game_state.dart';
 import '../game/vehicle.dart';
 import '../game/intersection_painter.dart';
 import '../game/game_constants.dart';
+import '../services/audio_service.dart';
 import '../services/high_score_service.dart';
 import 'game_over_screen.dart';
 
@@ -21,11 +22,13 @@ class _GameScreenState extends State<GameScreen>
   late AnimationController _animCtrl;
   Timer? _renderTimer;
   double _animTick = 0;
+  bool _musicOn = true;
 
   @override
   void initState() {
     super.initState();
     _gameState = GameState();
+    _musicOn = AudioService().musicEnabled;
     _animCtrl = AnimationController(vsync: this, duration: 1.seconds)..repeat();
     _gameState.addListener(_onGameStateChanged);
     _gameState.startGame();
@@ -121,32 +124,67 @@ class _GameScreenState extends State<GameScreen>
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
         children: [
-          // Score
-          _HudCard(
+          // Score card — fixed with proper constraints
+          Container(
+            constraints: const BoxConstraints(minWidth: 80),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.surface.withOpacity(0.95),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: AppColors.green.withOpacity(0.35),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.green.withOpacity(0.15),
+                  blurRadius: 12,
+                  spreadRadius: 1,
+                ),
+              ],
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const Text('SCORE',
-                    style: TextStyle(
-                        fontSize: 9,
-                        color: Color(0xFF8892A4),
-                        letterSpacing: 1.5)),
+                const Text(
+                  'SCORE',
+                  style: TextStyle(
+                    fontSize: 9,
+                    color: Color(0xFF8892A4),
+                    letterSpacing: 1.5,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
                 Text(
                   '${_gameState.score}',
                   style: const TextStyle(
-                    fontSize: 26,
+                    fontSize: 28,
                     fontWeight: FontWeight.w900,
                     color: Color(0xFF00F5A0),
+                    height: 1.0,
                   ),
                 ),
-                if (_gameState.combo >= GameConfig.comboThreshold)
-                  Text(
-                    '×${_gameState.combo} COMBO',
-                    style: const TextStyle(
-                        fontSize: 9,
+                if (_gameState.combo >= GameConfig.comboThreshold) ...[
+                  const SizedBox(height: 2),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: AppColors.yellow.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      '×${_gameState.combo} COMBO',
+                      style: const TextStyle(
+                        fontSize: 8,
                         color: Color(0xFFFFD60A),
-                        letterSpacing: 1),
+                        letterSpacing: 1,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
+                ],
               ],
             ),
           ),
@@ -158,7 +196,7 @@ class _GameScreenState extends State<GameScreen>
             child: Row(
               children: List.generate(
                 GameConfig.maxCrashes,
-                (i) => Padding(
+                    (i) => Padding(
                   padding: const EdgeInsets.only(right: 4),
                   child: Icon(
                     Icons.directions_car_rounded,
@@ -247,10 +285,10 @@ class _GameScreenState extends State<GameScreen>
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: Direction.values
                 .map((dir) => _LightToggle(
-                      direction: dir,
-                      state: _gameState.lights[dir]!,
-                      onTap: () => _gameState.toggleLight(dir),
-                    ))
+              direction: dir,
+              state: _gameState.lights[dir]!,
+              onTap: () => _gameState.toggleLight(dir),
+            ))
                 .toList(),
           ),
         ],
@@ -285,7 +323,54 @@ class _GameScreenState extends State<GameScreen>
                   color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 20),
+              // Music toggle in pause menu
+              StatefulBuilder(
+                builder: (context, setInnerState) => GestureDetector(
+                  onTap: () async {
+                    await AudioService().setMusicEnabled(!_musicOn);
+                    setInnerState(() => _musicOn = AudioService().musicEnabled);
+                    setState(() {});
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: double.infinity,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: _musicOn
+                          ? AppColors.green.withOpacity(0.1)
+                          : AppColors.cardBg,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: _musicOn
+                            ? AppColors.green.withOpacity(0.5)
+                            : AppColors.textSecondary.withOpacity(0.3),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          _musicOn ? Icons.music_note_rounded : Icons.music_off_rounded,
+                          color: _musicOn ? AppColors.green : AppColors.textSecondary,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          _musicOn ? 'MUSIC ON' : 'MUSIC OFF',
+                          style: TextStyle(
+                            color: _musicOn ? AppColors.green : AppColors.textSecondary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               _PauseBtn(
                 label: 'RESUME',
                 color: AppColors.green,
@@ -342,8 +427,8 @@ class _TrafficMeter extends StatelessWidget {
     final color = value > 0.7
         ? AppColors.red
         : value > 0.4
-            ? AppColors.yellow
-            : AppColors.green;
+        ? AppColors.yellow
+        : AppColors.green;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -361,8 +446,8 @@ class _TrafficMeter extends StatelessWidget {
               value > 0.7
                   ? '⚠ JAM RISK'
                   : value > 0.4
-                      ? 'BUILDING'
-                      : 'CLEAR',
+                  ? 'BUILDING'
+                  : 'CLEAR',
               style: TextStyle(fontSize: 9, color: color, letterSpacing: 1),
             ),
           ],

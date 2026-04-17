@@ -127,11 +127,22 @@ class GameState extends ChangeNotifier {
   }
 
   void _updateVehicles(double dt) {
-    // Stop position: vehicles stop right at the stop line near signal (0.38 = close to signal)
+    // Stop position: vehicles stop right at the stop line near signal
+    // 0.38 = stop line position (just before the intersection)
     const stopPosition = 0.38;
     const exitPosition = 1.0;
     const intersectionEntry = 0.42;
     const intersectionExit = 0.60;
+
+    // Build a list of stopped vehicle positions per direction for queuing
+    final Map<Direction, List<double>> stoppedPositions = {};
+    for (final dir in Direction.values) {
+      stoppedPositions[dir] = vehicles
+          .where((v) => !v.crashed && !v.passed && v.stopped && v.direction == dir)
+          .map((v) => v.position)
+          .toList()
+        ..sort((a, b) => b.compareTo(a)); // highest position first (closest to signal)
+    }
 
     for (final v in List.from(vehicles)) {
       if (v.crashed || v.passed) continue;
@@ -139,10 +150,33 @@ class GameState extends ChangeNotifier {
       final light = lights[v.direction]!;
       final isAmbulance = v.type == VehicleType.ambulance;
 
+      // Calculate effective stop position for this vehicle (queue behind other stopped cars)
+      double effectiveStopPos = stopPosition;
+      final sameDir = vehicles
+          .where((other) =>
+      other.id != v.id &&
+          !other.crashed &&
+          !other.passed &&
+          other.direction == v.direction &&
+          other.position > v.position &&
+          other.position <= stopPosition + 0.10)
+          .toList();
+      if (sameDir.isNotEmpty) {
+        // Find the vehicle immediately ahead and queue behind it
+        sameDir.sort((a, b) => a.position.compareTo(b.position));
+        final ahead = sameDir.first;
+        final vehicleGap = 0.06; // gap between queued vehicles
+        final queueStop = ahead.position - vehicleGap;
+        if (queueStop < effectiveStopPos) {
+          effectiveStopPos = queueStop;
+        }
+      }
+
       // Check if vehicle should stop at light (stop close to signal/stop line)
       bool shouldStop = false;
-      if (v.position < stopPosition + 0.02) {
-        if (light == TrafficLightState.red && !isAmbulance) {
+      if (light == TrafficLightState.red && !isAmbulance) {
+        // Only stop if approaching the stop zone (not already past it)
+        if (v.position < stopPosition + 0.015 && v.position >= effectiveStopPos - 0.01) {
           shouldStop = true;
         }
       }
@@ -150,7 +184,13 @@ class GameState extends ChangeNotifier {
       v.stopped = shouldStop;
 
       if (!shouldStop) {
-        v.position += (v.speed * dt) / 400.0; // normalize to 0-1
+        double newPos = v.position + (v.speed * dt) / 400.0;
+        // Don't overshoot the stop line if red light ahead
+        if (light == TrafficLightState.red && !isAmbulance && newPos >= effectiveStopPos) {
+          newPos = effectiveStopPos;
+          v.stopped = true;
+        }
+        v.position = newPos;
       }
 
       // Collision detection: two vehicles in intersection at same time from crossing directions
